@@ -97,74 +97,89 @@ PCAP 原始数据
 
 ---
 
-## 3. 环境配置（保姆级）
+## 3. 环境配置
 
-### 3.1 系统要求
+本项目所有实验均在 **Anaconda 虚拟环境 `bysj`** 中完成。以下是从实际运行环境中提取的精确依赖快照。
 
-- **操作系统**：Windows 10/11（本项目在 Windows 环境下开发，Linux/macOS 需自行调整路径分隔符）
-- **Python 版本**：**3.12**（强烈推荐使用 Anaconda 管理）
-- **磁盘空间**：建议预留 **50 GB** 以上空间（数据集 26G + 中间输出约 1G + 环境约 5G）
-- **内存**：≥ 16 GB（运行 XGBoost 和 Random Forest 时较占内存）
-- **GPU（可选）**：NVIDIA 显卡，支持 CUDA（XGBoost 和 ResNet1D 可启用 GPU 加速；无 GPU 会自动降级为 CPU）
+### 3.1 基础环境
 
-### 3.2 安装 Anaconda
+| 项目 | 版本 | 说明 |
+|---|---|---|
+| **操作系统** | Windows 11 | 本项目在中文 Windows 环境下开发 |
+| **Python** | **3.12.12** | Anaconda 发行版（conda-forge 渠道） |
+| **Anaconda** | — | 环境路径：`E:\anaconda\envs\bysj\` |
 
-若未安装 Anaconda，请前往官网下载并安装：
+### 3.2 核心依赖版本
 
-> https://www.anaconda.com/download
+以下为本项目代码中**实际 import 并使用**的关键包及其精确版本：
 
-安装时**勾选** "Add Anaconda to my PATH environment variable"（方便命令行使用）。
+#### 数据处理
+| 包名 | 版本 | 用途 |
+|---|---|---|
+| `pandas` | **3.0.0** | CSV 读写、数据框操作 |
+| `numpy` | **2.4.2** | 数值计算、数组操作 |
 
-### 3.3 创建虚拟环境
+#### 网络流量处理
+| 包名 | 版本 | 用途 |
+|---|---|---|
+| `nfstream` | **6.5.4** | PCAP 解析、流级统计特征提取（01_pcap_to_csv.py） |
+| `scapy` | **2.7.0** | 数据包字节级解析（CNN 预处理：pcap-npy-终.py） |
 
-打开 **Anaconda Prompt**（或 CMD / PowerShell），执行：
+#### 可视化
+| 包名 | 版本 | 用途 |
+|---|---|---|
+| `matplotlib` | **3.10.8** | 科研图表绘制（SVG 输出） |
+| `seaborn` | **0.13.2** | 高级统计可视化（热力图、小提琴图等） |
+
+#### 传统机器学习
+| 包名 | 版本 | 用途 |
+|---|---|---|
+| `scikit-learn` | **1.8.0** | PCA、StandardScaler、特征选择、RandomizedSearchCV、分类器、评估指标 |
+| `xgboost` | **3.1.3** | XGBoost 分类器（10.py），支持 GPU 加速参数 `device='cuda'` |
+| `imbalanced-learn` | **0.14.1** | 类别不平衡处理（随 sklearn 生态安装） |
+| `joblib` | **1.5.3** | 模型与 Scaler 序列化保存（`.pkl`） |
+| `scipy` | **1.17.0** | 科学计算底层依赖 |
+
+#### 深度学习
+| 包名 | 版本 | 用途 |
+|---|---|---|
+| `torch` | **2.10.0** | ResNet1D 模型构建与训练（全量抽样平衡训练-终.py） |
+
+#### 工具库
+| 包名 | 版本 | 用途 |
+|---|---|---|
+| `tqdm` | **4.67.3** | 进度条显示（CNN 预处理与训练） |
+| `psutil` | **7.2.2** | 系统资源监控 |
+
+### 3.3 环境中存在但本项目未使用的包
+
+以下包安装于 `bysj` 环境中，但**本项目当前代码未调用**，属于环境遗留或其他实验用途：
+
+| 包名 | 版本 | 说明 |
+|---|---|---|
+| `tensorflow` | 2.20.0 | 本项目深度学习部分使用 **PyTorch**，非 TensorFlow/Keras |
+| `keras` | 3.13.2 | 同上 |
+| `cicflowmeter` | 0.5.0 | 本项目特征提取使用 **nfstream**，非 CICFlowMeter |
+| `optuna` | 4.7.0 | 超参优化框架（当前使用 sklearn 的 RandomizedSearchCV） |
+| `pgmpy` | 1.0.0 | 概率图模型库 |
+
+> 若需完全复现本项目，**仅需安装 3.2 节列出的核心依赖即可**。3.3 节的包不影响实验运行。
+
+### 3.4 环境验证命令
+
+在 `bysj` 环境中执行以下命令，可验证核心依赖是否就绪：
 
 ```bash
-# 创建名为 bysj 的虚拟环境，指定 Python 3.12
-conda create -n bysj python=3.12 -y
-
-# 激活环境
-conda activate bysj
+python -c "import pandas, numpy, sklearn, xgboost, matplotlib, seaborn, nfstream, torch, scapy; print('核心依赖验证通过')"
 ```
 
-> 后续所有 `python` 或 `pip` 命令均在此激活状态下执行。
+### 3.5 VS Code 解释器路径参考
 
-### 3.4 安装依赖包
+若使用 VS Code，选择以下解释器：
 
-本项目无 `requirements.txt`，请按以下顺序安装全部依赖：
-
-```bash
-# 1. 核心数据处理与可视化
-pip install pandas numpy matplotlib seaborn
-
-# 2. 网络流量特征提取（nfstream 依赖 C++ 编译器，Windows 上通常直接可用）
-pip install nfstream
-
-# 3. 机器学习
-pip install scikit-learn xgboost joblib
-
-# 4. 深度学习（ResNet1D 实验需要）
-pip install torch torchvision tqdm
-
-# 5. 数据包解析（CNN 预处理需要）
-pip install scapy
 ```
-
-### 3.5 验证安装
-
-```bash
-python -c "import pandas, numpy, sklearn, xgboost, matplotlib, seaborn, nfstream, torch, scapy; print('所有依赖安装成功！')"
+E:\anaconda\envs\bysj\python.exe
 ```
-
-若输出 `所有依赖安装成功！`，则环境配置完成。
-
-### 3.6 VS Code 配置（可选）
-
-若使用 VS Code 运行：
-
-1. 安装 Python 扩展（Microsoft 官方）
-2. `Ctrl+Shift+P` → `Python: Select Interpreter`
-3. 选择 `bysj` 环境（路径示例：`E:\anaconda\envs\bysj\python.exe`）
 
 ---
 
