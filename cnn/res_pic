@@ -1,0 +1,124 @@
+import matplotlib.pyplot as plt
+import matplotlib.patches as patches
+
+
+def draw_resnet1d_architecture():
+    # 创建高分辨率画布 (宽18, 高8)
+    fig, ax = plt.subplots(figsize=(18, 8), dpi=300)
+    ax.set_xlim(0, 28)
+    ax.set_ylim(0, 9)
+    ax.axis('off')  # 隐藏坐标轴
+
+    # --- 颜色定义 (莫兰迪学术配色) ---
+    c_input = "#E0E0E0"  # 浅灰 (输入)
+    c_conv = "#D9EAD3"  # 浅绿 (卷积)
+    c_res = "#A9C4EB"  # 浅蓝 (残差块)
+    c_pool = "#FCE5CD"  # 浅橙 (池化)
+    c_fc = "#F4CCCC"  # 浅红 (全连接/输出)
+    c_edge = "#555555"  # 边框深灰
+
+    def add_box(x, y, w, h, text, color, fontsize=10):
+        """辅助函数：绘制圆角矩形和文字"""
+        box = patches.FancyBboxPatch((x - w / 2, y - h / 2), w, h,
+                                     boxstyle="round,pad=0.1,rounding_size=0.1",
+                                     edgecolor=c_edge, facecolor=color, lw=1.5)
+        ax.add_patch(box)
+        ax.text(x, y, text, ha='center', va='center', fontsize=fontsize, weight='bold', color='#333333')
+        return x + w / 2  # 返回右边缘X坐标
+
+    def add_arrow(x1, y1, x2, y2, text=""):
+        """辅助函数：绘制箭头"""
+        ax.annotate(text, xy=(x2, y2), xytext=(x1, y1),
+                    arrowprops=dict(arrowstyle="->", color=c_edge, lw=2),
+                    ha='center', va='bottom', fontsize=9, color='#555555')
+
+    # ================= 1. 主干网络 (Main Pipeline) Y=6.5 =================
+    y_main = 6.5
+
+    # 1. 原始数据包
+    add_box(1.5, y_main, 2.5, 1.2, "Raw PCAP\nPacket", c_input)
+    add_arrow(2.75, y_main, 4.0, y_main, "Truncate/Pad\nNormalize")
+
+    # 2. 1D 序列张量
+    add_box(5.25, y_main, 2.5, 0.6, "1D Payload Seq\n[1, 1500]", c_input)
+    add_arrow(6.5, y_main, 7.5, y_main)
+
+    # 3. Stem 卷积
+    add_box(8.5, y_main, 2.0, 1.2, "Stem Conv1D\n(k=7, s=2)\n[64, 750]", c_conv)
+    add_arrow(9.5, y_main, 10.5, y_main)
+
+    # 4. ResNet Stages (高度递增代表维度变深)
+    add_box(11.25, y_main, 1.5, 1.4, "Stage 1\n(2 Blocks)\n[64, 750]", c_res)
+    add_arrow(12.0, y_main, 12.5, y_main)
+
+    add_box(13.25, y_main, 1.5, 1.6, "Stage 2\n(2 Blocks)\n[128, 375]", c_res)  # 这个块我们将放大
+    add_arrow(14.0, y_main, 14.5, y_main)
+
+    add_box(15.25, y_main, 1.5, 1.8, "Stage 3\n(2 Blocks)\n[256, 188]", c_res)
+    add_arrow(16.0, y_main, 16.5, y_main)
+
+    add_box(17.25, y_main, 1.5, 2.0, "Stage 4\n(2 Blocks)\n[512, 94]", c_res)
+    add_arrow(18.0, y_main, 19.0, y_main)
+
+    # 5. 分类头
+    add_box(19.75, y_main, 1.5, 1.2, "Global\nAvgPool1D\n[512, 1]", c_pool)
+    add_arrow(20.5, y_main, 21.5, y_main)
+
+    add_box(22.5, y_main, 2.0, 1.5, "FC Layer\n+ Softmax\n[10]", c_fc)
+    add_arrow(23.5, y_main, 25.0, y_main)
+
+    # 6. 最终输出
+    add_box(26.25, y_main, 2.5, 2.5, "10-Class Output\n\nVPN_Chat\nNonVPN_Email\nVPN_Streaming\n...", c_input,
+            fontsize=9)
+
+    # ================= 2. 局部放大：残差块 (Zoom-in: Residual Block) =================
+    y_zoom = 2.0
+
+    # 画局部放大的虚线连接
+    ax.plot([12.5, 5.0], [y_main - 0.8, y_zoom + 1.2], color=c_edge, linestyle='--', lw=1)
+    ax.plot([14.0, 23.0], [y_main - 0.8, y_zoom + 1.2], color=c_edge, linestyle='--', lw=1)
+
+    # 放大区域的外框
+    rect = patches.Rectangle((5.0, y_zoom - 1.2), 18.0, 2.4, linewidth=1.5, edgecolor=c_edge, facecolor='none',
+                             linestyle='-.')
+    ax.add_patch(rect)
+    ax.text(14.0, y_zoom - 1.5, "Detailed Architecture of a 1D Residual Block (BasicBlock1D)", ha='center', fontsize=12,
+            weight='bold', color=c_edge)
+
+    # 内部组件
+    add_box(6.0, y_zoom, 1.5, 0.8, "Input", c_input)
+    add_arrow(6.75, y_zoom, 8.0, y_zoom)
+
+    add_box(9.5, y_zoom, 3.0, 1.0, "Conv1D (k=3, s=1)\nBatchNorm + ReLU", c_conv)
+    add_arrow(11.0, y_zoom, 12.5, y_zoom)
+
+    add_box(14.0, y_zoom, 3.0, 1.0, "Conv1D (k=3, s=1)\nBatchNorm", c_conv)
+    add_arrow(15.5, y_zoom, 16.5, y_zoom)
+
+    # ⊕ 加法节点
+    circle = patches.Circle((17.0, y_zoom), 0.4, edgecolor=c_edge, facecolor='#FFFFFF', lw=1.5)
+    ax.add_patch(circle)
+    ax.text(17.0, y_zoom, "⊕", ha='center', va='center', fontsize=16, weight='bold', color=c_edge)
+    add_arrow(17.4, y_zoom, 18.5, y_zoom)
+
+    # 最终 ReLU 和输出
+    add_box(19.25, y_zoom, 1.5, 0.8, "ReLU", c_pool)
+    add_arrow(20.0, y_zoom, 21.5, y_zoom)
+    add_box(22.25, y_zoom, 1.5, 0.8, "Output", c_input)
+
+    # === Shortcut 残差跳跃连接 ===
+    # 绘制跨过顶部的弧线箭头
+    ax.annotate("", xy=(17.0, y_zoom + 0.4), xytext=(7.0, y_zoom + 0.4),
+                arrowprops=dict(arrowstyle="->", color=c_edge, lw=2, connectionstyle="arc3,rad=-0.25"))
+    ax.text(12.0, y_zoom + 1.2, "Identity Shortcut", ha='center', fontsize=10, weight='bold', color=c_edge)
+
+    # 保存为矢量图(SVG)
+    plt.tight_layout()
+    plt.savefig("ResNet1D_Architecture.svg", format='svg', bbox_inches='tight')
+    print("✅ 架构图已成功生成：ResNet1D_Architecture.svg")
+
+    plt.show()
+
+
+if __name__ == '__main__':
+    draw_resnet1d_architecture()

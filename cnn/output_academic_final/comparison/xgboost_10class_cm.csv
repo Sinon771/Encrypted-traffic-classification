@@ -1,0 +1,11 @@
+,Chat_VPN,Chat_nonVPN,Email_VPN,Email_nonVPN,File Transfer_VPN,File Transfer_nonVPN,Streaming_VPN,Streaming_nonVPN,VoIP_VPN,VoIP_nonVPN
+Chat_VPN,768,2,4,0,9,4,0,2,22,5
+Chat_nonVPN,0,214,0,12,2,11,0,3,17,1599
+Email_VPN,3,0,52,1,2,1,0,0,0,2
+Email_nonVPN,0,15,1,159,0,14,0,1,9,1077
+File Transfer_VPN,13,0,0,0,184,3,5,0,16,3
+File Transfer_nonVPN,3,23,0,19,3,542,1,28,7,14670
+Streaming_VPN,0,3,1,0,1,2,110,1,3,5
+Streaming_nonVPN,1,4,1,1,0,27,1,259,2,51
+VoIP_VPN,20,10,0,3,15,10,1,3,1777,272
+VoIP_nonVPN,6,39,0,18,1,99,2,26,12,45100

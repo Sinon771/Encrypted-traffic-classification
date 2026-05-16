@@ -1,0 +1,16 @@
+              precision    recall  f1-score   support
+
+         NonVPN_Chat  0.8574    0.9895    0.9187    104852
+        NonVPN_Email  0.7982    0.9958    0.8861    38876
+NonVPN_File_Transfer  0.9969    0.9929    0.9949    10858675
+    NonVPN_Streaming  0.9919    0.9999    0.9959    738889
+         NonVPN_VoIP  0.9924    0.9936    0.9930    9454587
+            VPN_Chat  0.9992    0.9995    0.9994    86226
+           VPN_Email  0.9996    0.9999    0.9997    21581
+   VPN_File_Transfer  0.9997    0.9997    0.9997    378089
+       VPN_Streaming  0.9999    0.9999    0.9999    1514288
+            VPN_VoIP  1.0000    1.0000    1.0000    2411236
+
+    accuracy                           0.9946    25607299
+   macro avg      0.9635    0.9971    0.9787    25607299
+weighted avg      0.9947    0.9946    0.9946    25607299
