@@ -107,7 +107,7 @@ PCAP 原始数据
 |---|---|---|
 | **操作系统** | Windows 11 | 本项目在中文 Windows 环境下开发 |
 | **Python** | **3.12.12** | Anaconda 发行版（conda-forge 渠道） |
-| **Anaconda** | — | 环境路径：`E:\anaconda\envs\bysj\` |
+
 
 ### 3.2 核心依赖版本
 
@@ -165,21 +165,6 @@ PCAP 原始数据
 
 > 若需完全复现本项目，**仅需安装 3.2 节列出的核心依赖即可**。3.3 节的包不影响实验运行。
 
-### 3.4 环境验证命令
-
-在 `bysj` 环境中执行以下命令，可验证核心依赖是否就绪：
-
-```bash
-python -c "import pandas, numpy, sklearn, xgboost, matplotlib, seaborn, nfstream, torch, scapy; print('核心依赖验证通过')"
-```
-
-### 3.5 VS Code 解释器路径参考
-
-若使用 VS Code，选择以下解释器：
-
-```
-E:\anaconda\envs\bysj\python.exe
-```
 
 ---
 
